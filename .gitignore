@@ -1,0 +1,15 @@
+# Terraform and OpenTofu working files
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# Local variable files can hold secrets. Lessons commit only *.tfvars.example files.
+*.tfvars
+*.tfvars.json
