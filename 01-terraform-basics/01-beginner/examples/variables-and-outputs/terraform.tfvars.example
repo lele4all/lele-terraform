@@ -1,0 +1,4 @@
+# Copy this file to terraform.tfvars and change the values.
+# terraform.tfvars is ignored by Git, because real variable files often hold secrets.
+container_name = "lele-web-dev"
+external_port  = 8081

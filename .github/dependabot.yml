@@ -1,10 +1,24 @@
 version: 2
 updates:
   # Terraform, OpenTofu, TFLint, and Trivy are pinned in files Dependabot cannot read.
-  # They are reviewed quarterly (ADR-0005). Provider updates are added with the first lesson example.
+  # They are reviewed quarterly (ADR-0005).
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     commit-message:
       prefix: ci
+
+  # Provider versions in the lock files of every lesson example, in one grouped pull request.
+  # Lessons quote provider versions in command output: update those lines in the same pull request.
+  - package-ecosystem: terraform
+    directories:
+      - "/*/*/examples/*"
+    schedule:
+      interval: monthly
+    groups:
+      providers:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore
