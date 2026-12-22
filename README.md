@@ -35,7 +35,8 @@ and skips the levels that do not apply ([ADR-0001](docs/adr/0001-topics-levels-a
 | `05-delivery-workflows` | Plan and apply in CI, drift detection (advanced and expert levels) |
 | `06-cloud-infrastructure` | The AWS provider on a local emulator, then a real-world project on AWS (advanced levels and later) |
 
-The lessons are being written. Each topic README already lists the lessons planned for levels `00` to `02`.
+Levels `00` to `02` of the first four topics are complete, including the
+[guided project](04-testing-and-quality/02-intermediate/guided-project/README.md). The advanced levels come next.
 Progress is shown by level, not by maturity labels:
 
 | Topic | 00 | 01 | 02 | 03 | 04 | 05 |
@@ -43,7 +44,7 @@ Progress is shown by level, not by maturity labels:
 | `01-terraform-basics` | ✅ | ✅ | ✅ | | | |
 | `02-state` | ✅ | ✅ | ✅ | | | |
 | `03-modules` | ✅ | ✅ | ✅ | | | |
-| `04-testing-and-quality` | | | | | | |
+| `04-testing-and-quality` | ✅ | ✅ | ✅ | | | |
 | `05-delivery-workflows` | | | | | | |
 | `06-cloud-infrastructure` | | | | | | |
 

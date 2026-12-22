@@ -2,8 +2,7 @@ name: terraform
 
 # Checks every Terraform configuration in the topic folders (ADR-0005):
 # formatting, validation with both Terraform and OpenTofu, TFLint, and a Trivy misconfiguration scan.
-# The `terraform test` job and the guided project's end-to-end job are added with the first module tests
-# and the guided project.
+# It also runs every module test, and applies, checks, and destroys the guided project on the runner's Docker Engine.
 
 on:
   push:
@@ -12,6 +11,7 @@ on:
       - "**/*.tf"
       - "**/*.tftest.hcl"
       - "**/.terraform.lock.hcl"
+      - "**/guided-project/**"
       - ".tflint.hcl"
       - ".trivyignore"
       - ".github/workflows/terraform.yml"
@@ -20,6 +20,7 @@ on:
       - "**/*.tf"
       - "**/*.tftest.hcl"
       - "**/.terraform.lock.hcl"
+      - "**/guided-project/**"
       - ".tflint.hcl"
       - ".trivyignore"
       - ".github/workflows/terraform.yml"
@@ -100,11 +101,12 @@ jobs:
         # OpenTofu resolves the same providers from registry.opentofu.org and records them in its own entries,
         # so it may update the lock file inside the runner; that change is never committed (ADR-0002).
         run: |
-          # Child modules (in a modules/ folder) have no lock file: the root module that calls them has one.
+          # Child modules (in a modules/ folder) and test helpers (in a tests/ folder) have no lock file:
+          # the root module that calls them has one.
           failed=0
           while read -r dir; do
             lock_mode=()
-            if [[ "${CLI}" = "terraform" && "${dir}" != */modules/* ]]; then lock_mode=(-lockfile=readonly); fi
+            if [[ "${CLI}" = "terraform" && "${dir}" != */modules/* && "${dir}" != */tests/* ]]; then lock_mode=(-lockfile=readonly); fi
             echo "::group::${dir}"
             if "${CLI}" -chdir="${dir}" init -backend=false -input=false "${lock_mode[@]}" \
               && "${CLI}" -chdir="${dir}" validate; then
@@ -118,6 +120,80 @@ jobs:
       - name: No configurations yet
         if: steps.list.outputs.count == '0'
         run: echo "No Terraform configurations found."
+
+  test:
+    name: Test (${{ matrix.cli }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cli: [terraform, tofu]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Terraform
+        if: matrix.cli == 'terraform'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          echo "${TERRAFORM_SHA256}  terraform_${TERRAFORM_VERSION}_linux_amd64.zip" | sha256sum --check
+          unzip -q "terraform_${TERRAFORM_VERSION}_linux_amd64.zip" terraform
+          sudo mv terraform /usr/local/bin/
+      - name: Install OpenTofu
+        if: matrix.cli == 'tofu'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO "https://github.com/opentofu/opentofu/releases/download/v${OPENTOFU_VERSION}/tofu_${OPENTOFU_VERSION}_linux_amd64.tar.gz"
+          echo "${OPENTOFU_SHA256}  tofu_${OPENTOFU_VERSION}_linux_amd64.tar.gz" | sha256sum --check
+          tar -xzf "tofu_${OPENTOFU_VERSION}_linux_amd64.tar.gz" tofu
+          sudo mv tofu /usr/local/bin/
+      - name: Run the tests of every module
+        env:
+          CLI: ${{ matrix.cli }}
+        run: |
+          # A folder has tests when it contains tests/*.tftest.hcl.
+          failed=0
+          while read -r dir; do
+            echo "::group::${dir}"
+            if "${CLI}" -chdir="${dir}" init -backend=false -input=false && "${CLI}" -chdir="${dir}" test; then
+              :
+            else
+              failed=1
+            fi
+            echo "::endgroup::"
+          done < <(git ls-files '*/tests/*.tftest.hcl' | xargs -r -n1 dirname | xargs -r -n1 dirname | sort -u)
+          exit "${failed}"
+
+  guided-project:
+    name: Guided project end to end (${{ matrix.cli }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cli: [terraform, tofu]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Terraform
+        if: matrix.cli == 'terraform'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          echo "${TERRAFORM_SHA256}  terraform_${TERRAFORM_VERSION}_linux_amd64.zip" | sha256sum --check
+          unzip -q "terraform_${TERRAFORM_VERSION}_linux_amd64.zip" terraform
+          sudo mv terraform /usr/local/bin/
+      - name: Install OpenTofu
+        if: matrix.cli == 'tofu'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO "https://github.com/opentofu/opentofu/releases/download/v${OPENTOFU_VERSION}/tofu_${OPENTOFU_VERSION}_linux_amd64.tar.gz"
+          echo "${OPENTOFU_SHA256}  tofu_${OPENTOFU_VERSION}_linux_amd64.tar.gz" | sha256sum --check
+          tar -xzf "tofu_${OPENTOFU_VERSION}_linux_amd64.tar.gz" tofu
+          sudo mv tofu /usr/local/bin/
+      - name: Apply, check, and destroy the stack
+        env:
+          CLI: ${{ matrix.cli }}
+        run: ./04-testing-and-quality/02-intermediate/guided-project/ci/end-to-end.sh
 
   lint:
     name: Lint (TFLint)
