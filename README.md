@@ -1,5 +1,9 @@
 # lele-terraform
 
+<p align="center">
+  <img src="docs/assets/lele-terraform-logo.png" alt="LeLe logo: an open book drawn as a network of nodes above three infrastructure blocks between curly braces, with the text lele, Let's Learn!" width="280">
+</p>
+
 **lele-terraform = Let's Learn Terraform.**
 
 lele-terraform helps students and technology professionals learn Infrastructure as Code with Terraform through practice
