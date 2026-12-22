@@ -83,3 +83,10 @@ AI coding agents should read [AGENTS.md](AGENTS.md).
 
 - Code: [MIT License](LICENSE)
 - Educational content and documentation: [Creative Commons Attribution 4.0 International](LICENSE-DOCS)
+
+## Trademarks
+
+lele-terraform is an independent, open-source learning project. It is not affiliated with, sponsored by, or endorsed by HashiCorp
+or IBM.
+Terraform and HashiCorp are trademarks of HashiCorp. The names are used here only to describe the technology the lessons
+teach.
