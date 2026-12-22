@@ -5,36 +5,20 @@ resources without destroying them.
 
 ## Levels
 
-Lessons are being written. This outline lists what each level will contain
-([ADR-0011](https://github.com/lele4all/lele-playground/blob/main/docs/adr/0011-repository-creation-and-work-in-progress-limit.md)).
-
 | Level | You will be able to | Estimated time |
 | --- | --- | --- |
-| 00 — Prerequisites | Check that you have what this topic needs | 15 min |
-| 01 — Beginner | Explain what state is, inspect it, and protect it | 2–3 h |
-| 02 — Intermediate | Store state remotely with locking, import existing resources, and refactor safely | 5–6 h |
-| Interview preparation | Answer common interview questions about state, locking, and refactoring | 1–2 h |
+| [00 — Prerequisites](00-prerequisites/README.md) | Check that you have what this topic needs | 15 min |
+| [01 — Beginner](01-beginner/README.md) | Explain what state is, inspect it, and protect it | 2–3 h |
+| [02 — Intermediate](02-intermediate/README.md) | Store state remotely with locking, import existing resources, and refactor safely | 5–6 h |
+| [Interview preparation](interview/README.md) | Answer common interview questions about state, locking, and refactoring | 1–2 h |
 
 Levels `03-advanced` (the S3 backend with native locking on a local AWS emulator, state encryption, splitting large
 states) and `04-expert` (state boundaries and ownership at scale) are planned after the first milestone.
 
-## Planned lessons
+## How to work through this topic
 
-### 00 — Prerequisites
-
-Links to [01 — Terraform basics](../01-terraform-basics/README.md), levels `00` to `02`.
-
-### 01 — Beginner
-
-1. What state is, and why Terraform needs it.
-2. Inspecting state: `state list`, `state show`, and `output`.
-3. Why state holds secrets, and how to protect it.
-
-### 02 — Intermediate
-
-1. Remote state and locking with the `pg` backend and a PostgreSQL container.
-2. Importing existing resources with `import` blocks.
-3. Refactoring without destroying: `moved` and `removed` blocks.
-4. Drift: when reality and state disagree.
-
-Challenge: rename and reorganize a running stack without recreating any container.
+1. Read each lesson with a terminal open. Seeing a plan that wants to destroy something is the point of many of them.
+2. Do the exercises in a folder **outside** the repository, so you never commit state files.
+3. Run `terraform destroy` before you move on. Examples share container names and ports.
+4. End level `02` with the [challenge](02-intermediate/challenges/README.md), then practice the
+   [interview questions](interview/README.md) out loud.

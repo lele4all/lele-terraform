@@ -9,11 +9,13 @@ updates:
     commit-message:
       prefix: ci
 
-  # Provider versions in the lock files of every lesson example, in one grouped pull request.
+  # Provider versions in the lock files of every lesson example and challenge, in one grouped pull request.
   # Lessons quote provider versions in command output: update those lines in the same pull request.
   - package-ecosystem: terraform
     directories:
       - "/*/*/examples/*"
+      - "/*/*/examples/*/*"
+      - "/*/*/challenges/*"
     schedule:
       interval: monthly
     groups:
