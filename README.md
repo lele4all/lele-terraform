@@ -42,7 +42,7 @@ Progress is shown by level, not by maturity labels:
 | --- | :-: | :-: | :-: | :-: | :-: | :-: |
 | `01-terraform-basics` | ✅ | ✅ | ✅ | | | |
 | `02-state` | ✅ | ✅ | ✅ | | | |
-| `03-modules` | | | | | | |
+| `03-modules` | ✅ | ✅ | ✅ | | | |
 | `04-testing-and-quality` | | | | | | |
 | `05-delivery-workflows` | | | | | | |
 | `06-cloud-infrastructure` | | | | | | |

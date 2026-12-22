@@ -20,6 +20,7 @@ The ecosystem-wide rules in [lele-playground/AGENTS.md](https://github.com/lele4
 2. Do not change accepted ADRs silently. If a task conflicts with one, stop and explain the conflict.
 3. Do not create empty level folders or placeholder lesson files. Topic READMEs list the planned lessons instead.
 4. Every example declares `required_version` and provider version constraints, and commits `.terraform.lock.hcl`.
+   Child modules live in a `modules/` folder, state only a minimum provider version (`>=`), and have no lock file.
    Pin images by version tag (never `latest`) and GitHub Actions by commit SHA.
 5. Use only language features that both Terraform and OpenTofu support, except in the one level `03` lesson that compares them.
 6. Every command in a lesson must have been executed with the pinned Terraform version. Never claim a command ran if it did not.
