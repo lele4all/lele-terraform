@@ -41,7 +41,7 @@ Progress is shown by level, not by maturity labels:
 | Topic | 00 | 01 | 02 | 03 | 04 | 05 |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: |
 | `01-terraform-basics` | ✅ | ✅ | ✅ | | | |
-| `02-state` | | | | | | |
+| `02-state` | ✅ | ✅ | ✅ | | | |
 | `03-modules` | | | | | | |
 | `04-testing-and-quality` | | | | | | |
 | `05-delivery-workflows` | | | | | | |
