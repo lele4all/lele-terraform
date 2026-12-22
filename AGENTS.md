@@ -21,6 +21,7 @@ The ecosystem-wide rules in [lele-playground/AGENTS.md](https://github.com/lele4
 3. Do not create empty level folders or placeholder lesson files. Topic READMEs list the planned lessons instead.
 4. Every example declares `required_version` and provider version constraints, and commits `.terraform.lock.hcl`.
    Child modules live in a `modules/` folder, state only a minimum provider version (`>=`), and have no lock file.
+   The same applies to test helpers in a `tests/` folder.
    Pin images by version tag (never `latest`) and GitHub Actions by commit SHA.
 5. Use only language features that both Terraform and OpenTofu support, except in the one level `03` lesson that compares them.
 6. Every command in a lesson must have been executed with the pinned Terraform version. Never claim a command ran if it did not.
@@ -48,7 +49,14 @@ trivy config --skip-dirs .github --severity CRITICAL,HIGH --exit-code 1 .
 # For each example folder:
 terraform -chdir=<folder> init -backend=false && terraform -chdir=<folder> validate
 tofu -chdir=<folder> init -backend=false && tofu -chdir=<folder> validate
+# For each folder with tests/*.tftest.hcl:
+terraform -chdir=<folder> init && terraform -chdir=<folder> test
+tofu -chdir=<folder> init && tofu -chdir=<folder> test
+# The guided project, on the local Docker Engine (also with CLI=tofu):
+CLI=terraform ./04-testing-and-quality/02-intermediate/guided-project/ci/end-to-end.sh
 ```
+
+`tofu init` adds its own entries to `.terraform.lock.hcl`. Do not commit them.
 
 The `docs-quality` and `terraform` GitHub Actions workflows run the same checks.
 
