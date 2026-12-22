@@ -100,10 +100,11 @@ jobs:
         # OpenTofu resolves the same providers from registry.opentofu.org and records them in its own entries,
         # so it may update the lock file inside the runner; that change is never committed (ADR-0002).
         run: |
-          lock_mode=()
-          if [ "${CLI}" = "terraform" ]; then lock_mode=(-lockfile=readonly); fi
+          # Child modules (in a modules/ folder) have no lock file: the root module that calls them has one.
           failed=0
           while read -r dir; do
+            lock_mode=()
+            if [[ "${CLI}" = "terraform" && "${dir}" != */modules/* ]]; then lock_mode=(-lockfile=readonly); fi
             echo "::group::${dir}"
             if "${CLI}" -chdir="${dir}" init -backend=false -input=false "${lock_mode[@]}" \
               && "${CLI}" -chdir="${dir}" validate; then
